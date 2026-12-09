@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PANTAU - Sistem Pemantauan Projek BPKj Pulau Pinang</title>
+<meta name="description" content="PANTAU: Sistem Pemantauan Projek BPKj Pulau Pinang">
+<meta name="theme-color" content="#0E6FA8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PANTAU">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;color:#fff;background:linear-gradient(160deg,#1B9AD6 0%,#0E6FA8 55%,#0B4F7A 100%)}
+.wrap{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.logo{width:112px;height:112px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.25))}
+h1{margin:0;font-size:40px;letter-spacing:.08em}
+.tag{margin:0;font-size:16px;font-weight:600;line-height:1.4}
+.org{font-size:12px;letter-spacing:.08em;font-weight:700;color:#FFE27A}
+.flag{display:flex;width:180px;height:6px;border-radius:3px;overflow:hidden;border:1px solid rgba(255,255,255,.5)}
+.flag i{flex:1}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:12px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer}
+.go{background:#FFCD00;color:#0B3D58}
+.inst{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.card{width:100%;background:rgba(0,0,0,.18);border-radius:14px;padding:14px 16px;text-align:left;font-size:14px;line-height:1.55;color:#E3F2FB}
+.card b{color:#fff}
+.card ol{margin:6px 0 0;padding-left:20px}
+.muted{font-size:13px;color:#D4ECF8}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#FFCD00;animation:s 0.9s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <img class="logo" src="icon.svg" alt="Logo PANTAU">
+  <div class="flag" aria-hidden="true"><i style="background:#1B9AD6"></i><i style="background:#fff"></i><i style="background:#FFCD00"></i></div>
+  <h1>PANTAU</h1>
+  <p class="tag">Sistem Pemantauan Projek BPKj Pulau Pinang</p>
+  <span class="org">JABATAN KESIHATAN NEGERI PULAU PINANG</span>
+
+  <div id="opening" hidden><div class="spin" role="status" aria-label="Sedang membuka"></div><p class="muted">Sedang membuka PANTAU...</p></div>
+
+  <div id="landing" class="wrap" style="gap:12px">
+    <a class="btn go" id="openBtn" href="#">Buka PANTAU</a>
+    <button class="btn inst" id="installBtn" type="button" hidden>Pasang app di skrin utama</button>
+    <div class="card" id="howAndroid" hidden><b>Pasang di Android (Chrome):</b><ol><li>Tekan menu <b>⋮</b> di penjuru kanan atas.</li><li>Pilih <b>Add to Home screen</b> atau <b>Install app</b>.</li><li>Ikon PANTAU akan muncul di skrin utama.</li></ol></div>
+    <div class="card" id="howIos" hidden><b>Pasang di iPhone (Safari):</b><ol><li>Tekan butang <b>Kongsi</b> (petak dengan anak panah ke atas).</li><li>Pilih <b>Add to Home Screen</b>.</li><li>Tekan <b>Add</b>. Ikon PANTAU akan muncul di skrin utama.</li></ol></div>
+    <p class="muted">Log masuk menggunakan akaun Google MOH anda.</p>
+  </div>
+</main>
+<script>
+var APP_URL = 'https://script.google.com/a/macros/moh.gov.my/s/AKfycbx2GL1ow-ItdG4dih6FrXcesBIvuDyl92VALvMeEgD2dsNv00LhIDBFkl2jwpxmsm9R/exec';
+document.getElementById('openBtn').href = APP_URL;
+var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+if (standalone || /[?&]buka=1/.test(location.search)) {
+  // Dibuka dari ikon di skrin utama: terus ke sistem.
+  document.getElementById('landing').hidden = true;
+  document.getElementById('opening').hidden = false;
+  setTimeout(function () { location.replace(APP_URL); }, 300);
+} else {
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) document.getElementById('howIos').hidden = false;
+  else if (/Android/.test(ua)) document.getElementById('howAndroid').hidden = false;
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    document.getElementById('installBtn').hidden = false;
+    document.getElementById('howAndroid').hidden = true;
+  });
+  document.getElementById('installBtn').addEventListener('click', function () {
+    if (!deferred) return; deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; document.getElementById('installBtn').hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () { document.getElementById('installBtn').hidden = true; });
+}
+</script>
+</body>
+</html>
