@@ -16,72 +16,88 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;color:#fff;background:linear-gradient(160deg,#1B9AD6 0%,#0E6FA8 55%,#0B4F7A 100%)}
-.wrap{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
-.logo{width:112px;height:112px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.25))}
-h1{margin:0;font-size:40px;letter-spacing:.08em}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0E6FA8}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s ease}
+#app.on{opacity:1}
+#splash{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px 20px;color:#fff;text-align:center;background:linear-gradient(160deg,#1B9AD6 0%,#0E6FA8 55%,#0B4F7A 100%);overflow:hidden;transition:opacity .5s ease}
+#splash.off{opacity:0;pointer-events:none}
+#splash>*:not(.blobs){position:relative;z-index:1}
+.blobs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.blobs i{position:absolute;display:block;width:46vmax;height:46vmax;filter:blur(8px);opacity:.55;border-radius:42% 58% 63% 37% / 41% 44% 56% 59%;animation:morf 18s ease-in-out infinite alternate,hanyut 26s ease-in-out infinite alternate}
+.blobs i:nth-child(1){background:radial-gradient(circle at 30% 30%,#5CC3F0,#1B9AD6 60%,transparent 72%);top:-18%;left:-14%}
+.blobs i:nth-child(2){background:radial-gradient(circle at 60% 40%,#FFE27A,#FFCD00 45%,transparent 70%);width:30vmax;height:30vmax;bottom:-12%;right:-8%;opacity:.5;z-index:2;mix-blend-mode:screen;animation-duration:14s,22s;animation-delay:-4s,-8s}
+.blobs i:nth-child(3){background:radial-gradient(circle,#0B4F7A,#083A5A 60%,transparent 72%);top:35%;left:40%;opacity:.6;animation-duration:20s,30s;animation-delay:-9s,-3s}
+.blobs i:nth-child(4){background:radial-gradient(circle,rgba(255,255,255,.55),transparent 65%);width:22vmax;height:22vmax;top:8%;right:6%;opacity:.25;animation-duration:12s,18s;animation-delay:-2s,-11s}
+.blobs b{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.5px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);animation:titik 40s linear infinite}
+@keyframes morf{0%{border-radius:42% 58% 63% 37% / 41% 44% 56% 59%}33%{border-radius:63% 37% 38% 62% / 55% 61% 39% 45%}66%{border-radius:35% 65% 52% 48% / 62% 38% 62% 38%}100%{border-radius:55% 45% 30% 70% / 40% 60% 40% 60%}}
+@keyframes hanyut{0%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(8vmax,5vmax) rotate(40deg) scale(1.12)}100%{transform:translate(-4vmax,9vmax) rotate(-25deg) scale(.95)}}
+@keyframes titik{to{background-position:260px 520px}}
+.logo{width:104px;height:104px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.25));animation:denyut 2.4s ease-in-out infinite}
+@keyframes denyut{50%{transform:scale(1.05)}}
+h1{margin:0;font-size:38px;letter-spacing:.08em}
 .tag{margin:0;font-size:16px;font-weight:600;line-height:1.4}
 .org{font-size:12px;letter-spacing:.08em;font-weight:700;color:#FFE27A}
 .flag{display:flex;width:180px;height:6px;border-radius:3px;overflow:hidden;border:1px solid rgba(255,255,255,.5)}
 .flag i{flex:1}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:12px;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer}
-.go{background:#FFCD00;color:#0B3D58}
-.inst{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45)}
-.card{width:100%;background:rgba(0,0,0,.18);border-radius:14px;padding:14px 16px;text-align:left;font-size:14px;line-height:1.55;color:#E3F2FB}
-.card b{color:#fff}
-.card ol{margin:6px 0 0;padding-left:20px}
-.muted{font-size:13px;color:#D4ECF8}
-.spin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#FFCD00;animation:s 0.9s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:#FFCD00;animation:pusing .9s linear infinite}
+@keyframes pusing{to{transform:rotate(360deg)}}
+.muted{font-size:14px;color:#E3F2FB;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;background:#FFCD00;color:#0B3D58}
+#pasang{position:fixed;z-index:6;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#0B4F7A;color:#fff;border-radius:999px;padding:4px 6px 4px 14px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14px;white-space:nowrap}
+#pasang button{border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;min-height:34px;padding:0 14px;background:#FFCD00;color:#0B3D58}#pasang button.x{background:transparent;color:#fff;padding:0 10px;font-size:18px}
+@media (prefers-reduced-motion:reduce){.blobs i,.blobs b,.logo{animation:none!important}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main class="wrap">
+<iframe id="app" title="PANTAU" allow="clipboard-write; fullscreen"></iframe>
+<div id="splash" role="status">
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <img class="logo" src="icon.svg" alt="Logo PANTAU">
   <div class="flag" aria-hidden="true"><i style="background:#1B9AD6"></i><i style="background:#fff"></i><i style="background:#FFCD00"></i></div>
   <h1>PANTAU</h1>
   <p class="tag">Sistem Pemantauan Projek BPKj Pulau Pinang</p>
   <span class="org">JABATAN KESIHATAN NEGERI PULAU PINANG</span>
-
-  <div id="opening" hidden><div class="spin" role="status" aria-label="Sedang membuka"></div><p class="muted">Sedang membuka PANTAU...</p></div>
-
-  <div id="landing" class="wrap" style="gap:12px">
-    <a class="btn go" id="openBtn" href="#">Buka PANTAU</a>
-    <button class="btn inst" id="installBtn" type="button" hidden>Pasang app di skrin utama</button>
-    <div class="card" id="howAndroid" hidden><b>Pasang di Android (Chrome):</b><ol><li>Tekan menu <b>⋮</b> di penjuru kanan atas.</li><li>Pilih <b>Add to Home screen</b> atau <b>Install app</b>.</li><li>Ikon PANTAU akan muncul di skrin utama.</li></ol></div>
-    <div class="card" id="howIos" hidden><b>Pasang di iPhone (Safari):</b><ol><li>Tekan butang <b>Kongsi</b> (petak dengan anak panah ke atas).</li><li>Pilih <b>Add to Home Screen</b>.</li><li>Tekan <b>Add</b>. Ikon PANTAU akan muncul di skrin utama.</li></ol></div>
-    <p class="muted">Log masuk menggunakan akaun Google MOH anda.</p>
-  </div>
-</main>
+  <div class="spin" id="spin"></div>
+  <p class="muted" id="msg">Sedang membuka PANTAU...</p>
+  <a class="btn" id="buka" hidden>Buka PANTAU</a>
+</div>
+<div id="pasang" hidden><span>Pasang PANTAU di peranti ini?</span><button type="button" id="pasangYa">Pasang</button><button type="button" class="x" id="pasangX" aria-label="Tutup">×</button></div>
 <script>
 var APP_URL = 'https://script.google.com/a/macros/moh.gov.my/s/AKfycbx2GL1ow-ItdG4dih6FrXcesBIvuDyl92VALvMeEgD2dsNv00LhIDBFkl2jwpxmsm9R/exec';
-document.getElementById('openBtn').href = APP_URL;
-var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+var $ = function (id) { return document.getElementById(id); };
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
-if (standalone || /[?&]buka=1/.test(location.search)) {
-  // Dibuka dari ikon di skrin utama: terus ke sistem.
-  document.getElementById('landing').hidden = true;
-  document.getElementById('opening').hidden = false;
-  setTimeout(function () { location.replace(APP_URL); }, 300);
-} else {
-  var ua = navigator.userAgent;
-  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios) document.getElementById('howIos').hidden = false;
-  else if (/Android/.test(ua)) document.getElementById('howAndroid').hidden = false;
-  var deferred = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferred = e;
-    document.getElementById('installBtn').hidden = false;
-    document.getElementById('howAndroid').hidden = true;
-  });
-  document.getElementById('installBtn').addEventListener('click', function () {
-    if (!deferred) return; deferred.prompt();
-    deferred.userChoice.finally(function () { deferred = null; document.getElementById('installBtn').hidden = true; });
-  });
-  window.addEventListener('appinstalled', function () { document.getElementById('installBtn').hidden = true; });
-}
+$('buka').href = APP_URL;
+
+// Sistem dimuatkan dalam bingkai supaya alamat kekal pendek (github.io).
+// Sistem menghantar isyarat "sedia" apabila berjaya dimuatkan. Jika pelayar menyekat
+// log masuk Google dalam bingkai (contohnya Safari), buka terus di halaman penuh.
+var sedia = false;
+window.addEventListener('message', function (e) {
+  if (!e.data || e.data.pantau !== 'sedia' || !/(\.googleusercontent\.com|\.google\.com)$/.test(new URL(e.origin).hostname)) return;
+  sedia = true;
+  $('app').classList.add('on');
+  $('splash').classList.add('off');
+  setTimeout(function () { $('splash').hidden = true; }, 600);
+});
+$('app').src = APP_URL;
+setTimeout(function () { if ($('msg') && !sedia) $('msg').textContent = 'Menyemak akaun Google MOH anda...'; }, 4000);
+setTimeout(function () {
+  if (sedia) return;
+  $('msg').textContent = 'Membuka PANTAU di halaman penuh...';
+  $('buka').hidden = false;
+  location.replace(APP_URL);
+}, 12000);
+
+// Butang pasang app (Chrome / Edge / Android) jika belum dipasang.
+var deferred = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; if (!localStorage.getItem('pantau_tak_pasang')) $('pasang').hidden = false; });
+$('pasangYa').addEventListener('click', function () {
+  if (!deferred) return; deferred.prompt();
+  deferred.userChoice.finally(function () { deferred = null; $('pasang').hidden = true; });
+});
+$('pasangX').addEventListener('click', function () { $('pasang').hidden = true; localStorage.setItem('pantau_tak_pasang', '1'); });
+window.addEventListener('appinstalled', function () { $('pasang').hidden = true; });
 </script>
 </body>
 </html>
